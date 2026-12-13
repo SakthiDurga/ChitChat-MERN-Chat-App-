@@ -4,12 +4,13 @@ import authRoutes from "./routes/auth.route.js";
 import messageRoutes from "./routes/message.route.js";
 import { connectDB } from './lib/db.js';
 import cookieParser from 'cookie-parser';
+import { limiter } from "./middleware/ratelimiter.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 app.use(express.json()); // under req.body. a middleware to get access to fields that the user sends
 app.use(cookieParser());
-
+app.use(limiter);
 app.use('/api/auth', authRoutes)
 app.use('/api/messages', messageRoutes)
 
