@@ -10,8 +10,8 @@ import { ENV } from "./lib/env.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+app.use(express.json({ limit: "5mb" })); // under req.body. a middleware to get access to fields that the user sends
 app.use(cors({ origin: ENV.CLIENT_URL, credentials: true }))
-app.use(express.json()); // under req.body. a middleware to get access to fields that the user sends
 app.use(cookieParser());
 app.use(limiter);
 app.use('/api/auth', authRoutes)

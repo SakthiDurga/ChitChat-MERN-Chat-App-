@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { useChatStore } from '../store/useChatStore';
 import { useAuthStore } from "../store/useAuthStore";
 import ChatHeader from "./ChatHeader";
@@ -9,9 +9,15 @@ import NoChatHistoryPlaceholder from "./NoChatHistoryPlaceholder";
 function ChatContainer() {
     const { selectedUser, getMessagesByUserId, messages, isMessagesLoading } = useChatStore();
     const { authUser } = useAuthStore();
+    const messageEndRef = useRef(null);
     useEffect(() => {
         getMessagesByUserId(selectedUser._id);
     }, [selectedUser, getMessagesByUserId]);
+    useEffect(() => {
+        if (messageEndRef.current) {
+            messageEndRef.current.scrollIntoView({ behavior: "smooth" });
+        }
+    }, [messages]);
     return (
         <>
             <ChatHeader />
@@ -26,10 +32,14 @@ function ChatContainer() {
                                         <img src={msg.image} alt="Shared" className='rounded-lg h-48 object-cover' />
                                     )}
                                     {msg.text && <p className='mt-2'>{msg.text}</p>}
-                                    <p className='text-xs mt-1 opacity-75 flex items-center gap-1'>{new Date(msg.createdAt).toISOString().slice(11, 16)}</p>
+                                    <p className='text-xs mt-1 opacity-75 flex items-center gap-1'>{
+                                        new Date(msg.createdAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", })
+                                    }</p>
                                 </div>
                             </div>
                         ))}
+                        {/*auto scroll to bottom */}
+                        <div ref={messageEndRef} />
                     </div>
                 ) : isMessagesLoading ? <MessagesLoadingSkeleton /> : (<NoChatHistoryPlaceholder name={selectedUser.fullName} />)}
             </div>
