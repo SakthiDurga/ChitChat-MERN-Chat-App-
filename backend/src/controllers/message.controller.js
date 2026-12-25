@@ -1,6 +1,8 @@
 import Message from '../models/Message.js';
 import User from '../models/User.js';
 import cloudinary from '../lib/cloudinary.js';
+import { getRecieverSocketId } from '../lib/socket.js';
+import { io } from '../lib/socket.js';
 
 export const getAllContacts = async (req, res) => {
     try {
@@ -45,7 +47,10 @@ export const sendMessage = async (req, res) => {
             senderId, recieverId, text, image: imageUrl,
         });
         await newMessage.save();
-        //todo: send message in real time if user is online using socket.io
+        const recieverSocketId = getRecieverSocketId(recieverId);
+        if (recieverSocketId) {
+            io.to(recieverSocketId).emit("newMessage", newMessage);
+        }
         res.status(201).json(newMessage);
     } catch (error) {
         console.log("Error in senMessage: ", error);

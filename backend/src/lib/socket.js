@@ -15,6 +15,11 @@ const io = new Server(server, {
 //apply authentication middleware to all socket connections
 io.use(socketAuthMiddleware)
 
+//we use this function to check if the user is online or not
+export function getRecieverSocketId(userId) {
+    return userSocketMap[userId];
+}
+
 //storing online users
 const userSocketMap = {}; // format: {userId: socketId}
 io.on("connection", (socket) => {
